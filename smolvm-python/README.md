@@ -4,15 +4,17 @@ Python SDK for smolvm - lightweight microVM sandboxes for secure code execution.
 
 ## Installation
 
+For a new project, use the maintained SDK, [smol](https://github.com/smol-machines/smol):
+
 ```bash
-pip install smolvm
+pip install smolmachines
 ```
 
-Or install from source:
+This client is not published to PyPI, and the `smolvm` package there is not ours. To use it, install from a
+checkout of this repository:
 
 ```bash
-cd sdk/python
-pip install -e .
+pip install -e /path/to/smolvm-sdk/smolvm-python
 ```
 
 ## Requirements

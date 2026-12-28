@@ -4,8 +4,17 @@ TypeScript SDK for smolvm - a microVM sandbox management system.
 
 ## Installation
 
+For a new project, use the maintained SDK, [smol](https://github.com/smol-machines/smol):
+
 ```bash
-npm install smolvm
+npm install smolmachines
+```
+
+This client is not published to npm, where `smolvm` is an empty placeholder. To use it, install from a checkout
+of this repository:
+
+```bash
+npm install /path/to/smolvm-sdk/smolvm-node
 ```
 
 ## Requirements
