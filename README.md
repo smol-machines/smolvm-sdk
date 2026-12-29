@@ -1,56 +1,26 @@
 # smolvm SDKs
 
-Official SDK libraries for smolvm - lightweight microVM sandboxes for secure code execution.
+**Starting a new project? Use [smol](https://github.com/smol-machines/smol), the maintained SDK.** It runs microVM
+sandboxes locally without a server, or on smol cloud:
 
-## Available SDKs
-
-| SDK | Language | Package | Install |
-|-----|----------|---------|---------|
-| [smolvm-node](./smolvm-node/) | TypeScript/JavaScript | `smolvm` | `npm install smolvm` |
-| [smolvm-python](./smolvm-python/) | Python | `smolvm` | `pip install smolvm` |
-
-## Quick Start
-
-### Node.js / TypeScript
-
-```typescript
-import { Sandbox } from 'smolvm';
-
-const sandbox = await Sandbox.create({ name: 'my-sandbox' });
-
-// Execute command in microVM
-const result = await sandbox.exec(['echo', 'Hello from microVM!']);
-console.log(result.stdout);
-
-// Run in container
-const pyResult = await sandbox.run('python:3.12-alpine', ['python', '-c', 'print("Hello!")']);
-console.log(pyResult.stdout);
-
-await sandbox.stop();
+```bash
+npm install smolmachines   # Node:   import { Machine } from 'smolmachines'
+pip install smolmachines   # Python: from smol import Machine
 ```
 
-### Python
+Its [README](https://github.com/smol-machines/smol#install) has the quick starts and the Go and Rust SDKs.
 
-```python
-import asyncio
-from smolvm import Sandbox, SandboxConfig
+## Clients in this repository
 
-async def main():
-    config = SandboxConfig(name="my-sandbox")
+These are the earlier HTTP clients for a running smolvm server. The Node and Python ones are not published
+to a registry, so install them from a checkout. The `smolvm` package on PyPI is not ours, and the one on npm is an
+empty placeholder.
 
-    async with Sandbox(config) as sandbox:
-        await sandbox.start()
-
-        # Execute command in microVM
-        result = await sandbox.exec(["echo", "Hello from microVM!"])
-        print(result.stdout)
-
-        # Run in container
-        py_result = await sandbox.run("python:3.12-alpine", ["python", "-c", "print('Hello!')"])
-        print(py_result.stdout)
-
-asyncio.run(main())
-```
+| Client | Use it from |
+|--------|-------------|
+| [smolvm-node](./smolvm-node/) | a checkout: `npm install /path/to/smolvm-sdk/smolvm-node` |
+| [smolvm-python](./smolvm-python/) | a checkout: `pip install -e /path/to/smolvm-sdk/smolvm-python` |
+| [smolvm-go](./smolvm-go/) | its Go module path, see its [README](./smolvm-go/README.md#installation) |
 
 ## Features
 
@@ -113,7 +83,7 @@ curl -s http://127.0.0.1:8080/api-docs/openapi.json > openapi.json
 
 ## Contributing
 
-See the main [smolvm repository](https://github.com/smolvm/smolvm) for contribution guidelines.
+See the main [smolvm repository](https://github.com/smol-machines/smolvm) for contribution guidelines.
 
 ## License
 
