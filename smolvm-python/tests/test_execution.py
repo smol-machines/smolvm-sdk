@@ -29,21 +29,18 @@ class TestExecResult:
         result = ExecResult(exit_code=1, stdout="", stderr="error")
         assert result.success is False
 
-    def test_output_both(self):
-        result = ExecResult(exit_code=0, stdout="out", stderr="err")
-        assert result.output == "out\nerr"
-
-    def test_output_stdout_only(self):
-        result = ExecResult(exit_code=0, stdout="out", stderr="")
-        assert result.output == "out"
-
-    def test_output_stderr_only(self):
-        result = ExecResult(exit_code=0, stdout="", stderr="err")
-        assert result.output == "err"
-
-    def test_output_empty(self):
-        result = ExecResult(exit_code=0, stdout="", stderr="")
-        assert result.output == ""
+    @pytest.mark.parametrize(
+        ("stdout", "stderr", "output"),
+        [
+            pytest.param("out", "err", "out\nerr", id="both"),
+            pytest.param("out", "", "out", id="stdout only"),
+            pytest.param("", "err", "err", id="stderr only"),
+            pytest.param("", "", "", id="empty"),
+        ],
+    )
+    def test_output_joins_what_was_written(self, stdout, stderr, output):
+        result = ExecResult(exit_code=0, stdout=stdout, stderr=stderr)
+        assert result.output == output
 
     def test_assert_success_ok(self):
         result = ExecResult(exit_code=0, stdout="ok", stderr="")
