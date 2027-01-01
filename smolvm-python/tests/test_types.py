@@ -3,8 +3,6 @@
 import pytest
 
 from smolvm.types import (
-    ContainerInfo,
-    ContainerState,
     ImageInfo,
     MountInfo,
     MountSpec,
@@ -36,10 +34,11 @@ class TestPortSpec:
 
 
 class TestResourceSpec:
-    def test_defaults(self):
+    def test_omitted_values_are_left_to_the_server(self):
         resources = ResourceSpec()
-        assert resources.cpus == 1
-        assert resources.memory_mb == 256
+        assert resources.cpus is None
+        assert resources.memory_mb is None
+        assert resources.network is None
 
     def test_custom_values(self):
         resources = ResourceSpec(cpus=4, memory_mb=2048)
@@ -84,7 +83,14 @@ class TestMachineInfo:
         assert info.ports == []
         assert info.pid is None
 
-    def test_from_dict_full(self):
+    @pytest.mark.parametrize(
+        "resources",
+        [
+            pytest.param({"cpus": 2, "memoryMb": 1024}, id="top level, as the server sends it"),
+            pytest.param({"resources": {"cpus": 2, "memoryMb": 1024}}, id="nested"),
+        ],
+    )
+    def test_from_dict_full(self, resources):
         data = {
             "name": "test-machine",
             "state": "running",
@@ -92,10 +98,10 @@ class TestMachineInfo:
                 {"tag": "smolvm0", "source": "/host", "target": "/guest", "readonly": True}
             ],
             "ports": [{"host": 8080, "guest": 80}],
-            "resources": {"cpus": 2, "memoryMb": 1024},
+            "network": True,
             "pid": 12345,
-            "uptimeSecs": 100,
-            "restartCount": 0,
+            "restartCount": 3,
+            **resources,
         }
         info = MachineInfo.from_dict(data)
         assert info.name == "test-machine"
@@ -108,24 +114,8 @@ class TestMachineInfo:
         assert info.resources.cpus == 2
         assert info.resources.memory_mb == 1024
         assert info.pid == 12345
-        assert info.uptime_secs == 100
-
-
-class TestContainerInfo:
-    def test_from_dict(self):
-        data = {
-            "id": "abc123",
-            "image": "alpine:latest",
-            "state": "running",
-            "created_at": 1700000000,
-            "command": ["sh", "-c", "echo hello"],
-        }
-        info = ContainerInfo.from_dict(data)
-        assert info.id == "abc123"
-        assert info.image == "alpine:latest"
-        assert info.state == ContainerState.RUNNING
-        assert info.created_at == 1700000000
-        assert info.command == ["sh", "-c", "echo hello"]
+        assert info.network is True
+        assert info.restart_count == 3
 
 
 class TestImageInfo:
@@ -152,10 +142,3 @@ class TestMachineState:
         assert MachineState.CREATED == "created"
         assert MachineState.RUNNING == "running"
         assert MachineState.STOPPED == "stopped"
-
-
-class TestContainerState:
-    def test_values(self):
-        assert ContainerState.CREATED == "created"
-        assert ContainerState.RUNNING == "running"
-        assert ContainerState.STOPPED == "stopped"
